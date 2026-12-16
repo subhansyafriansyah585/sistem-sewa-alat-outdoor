@@ -57,3 +57,17 @@ If you discover a security vulnerability within Laravel, please send an e-mail t
 ## License
 
 The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+
+## Aturan Denda Keterlambatan (Modul B)
+
+Denda dihitung otomatis saat alat dikembalikan, lalu ditambahkan ke `extra_fee` dan `total_price` diperbarui.
+Aturan dipilih lewat `.env` (tanpa mengubah kode), diimplementasikan lewat interface `App\Contracts\LateFeeCalculator`:
+
+| `RENTAL_LATE_FEE` | Kelas | Rumus |
+|---|---|---|
+| `percent` (default) | `PercentLateFee` | `RENTAL_LATE_FEE_PERCENT`% (default 10%) x tarif sewa per hari semua item x hari terlambat |
+| `flat` | `FlatLateFee` | `RENTAL_LATE_FEE_FLAT` (default Rp 25.000) x hari terlambat |
+
+Hari terlambat = selisih hari antara tanggal jatuh tempo dan tanggal pengembalian (0 bila tepat waktu).
+Penyewaan yang lewat jatuh tempo ditandai `terlambat` oleh `php artisan rentals:mark-late` (terjadwal harian pukul 00:05 lewat `schedule:run`).
+
